@@ -1,0 +1,15 @@
+<?php /* #?ini charset="utf-8"?
+
+# Composer and the API clients authenticate with license keys, not site users: the endpoint view and the public
+# read-only pages need no role. Submission and the administration keep their policies (registry/submit,
+# registry/admin).
+[RoleSettings]
+PolicyOmitList[]=registry/serve
+PolicyOmitList[]=registry/list
+PolicyOmitList[]=registry/package
+PolicyOmitList[]=registry/stats
+
+[RegionalSettings]
+TranslationExtensions[]=exp_package_registry
+
+*/ ?>

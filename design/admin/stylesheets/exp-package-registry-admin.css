@@ -1,0 +1,21 @@
+/* exp_package_registry: Setup > Package registry (packages, license keys, checks).
+   The pages are built from the administration's shared components (.a4-page, .a4-card, .a4-table, .a4-figures,
+   .a4-tag, .a4-btn, .a4-notice, .a4-empty, .a4-facts, .a4-form) and take every colour, radius, size and space from the
+   --a4-* tokens of components.css, which have a light and a dark value. This file holds only what the components
+   cannot do, as .a4-registry-* classes. Loaded through design.ini [StylesheetSettings] BackendCSSFileList. */
+
+.a4-registry-top {
+    margin: 0 0 var(--a4-space-3);
+    padding: 0 0 var(--a4-space-3);
+    border-bottom: 1px solid var(--a4-line);
+}
+.a4-registry .a4-notice { margin: 0 0 var(--a4-space-3); overflow-wrap: anywhere; }
+.a4-registry .a4-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); margin: 0 0 var(--a4-space-4); }
+.a4-registry .a4-figure > a { display: flex; flex-direction: column; gap: 2px; }
+.a4-registry-gap { margin-top: var(--a4-space-4); }
+.a4-registry-actions { flex-wrap: wrap; gap: var(--a4-space-1); }
+.a4-registry-actions form { margin: 0; }
+.a4-registry-error { color: var(--a4-bad); overflow-wrap: anywhere; }
+.a4-registry-key { font-size: var(--a4-text-m); overflow-wrap: anywhere; user-select: all; }
+.a4-registry-details { margin: var(--a4-space-1) 0 0; padding-left: var(--a4-space-3); }
+.a4-registry .a4-card { overflow-x: auto; }
