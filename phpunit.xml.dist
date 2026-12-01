@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The exp_package_registry unit tests that need no database and no request: version parsing, metadata
+  minification, the readme renderer, license key scopes, signatures, the schema definition and the styling rules.
+  Run from this directory: phpunit (any PHPUnit 10 or later, e.g. the installation's vendor/bin/phpunit).
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         colors="false"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory="var/phpunit"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix="Test.php">tests/unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
