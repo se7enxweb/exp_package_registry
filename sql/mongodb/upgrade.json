@@ -1,0 +1,8 @@
+{
+    "comment": "exp_package_registry upgrades on MongoDB, cumulative: fields need no migration (documents take new fields as they are written); new indexes are listed per release and created by install-schema.",
+    "releases": {
+        "1.0.0": {
+            "indexes": []
+        }
+    }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<software>
+    <metadata>
+        <name>Exponential package registry (exp_package_registry)</name>
+        <version>1.0.0</version>
+        <copyright>Copyright (C) 1998 - 2026 Exponential Foundation and 7x. All rights reserved.</copyright>
+        <license>GNU General Public License v2.0 (or any later version)</license>
+        <info_url>https://github.com/se7enxweb/exp_package_registry</info_url>
+        <description>A Composer package registry for Exponential, ported from Packagist: packages submitted by the URL of their git repository (GitHub, GitLab, any git host) and crawled by a queued job, Composer v2 metadata (packages.json, p2/), dist zips built, checksummed and signed (Ed25519) outside the web root, private packages served only with a license key (http-basic or bearer), the Packagist, REST and GraphQL APIs, a public web front with search, package pages, readmes, maintainers and download statistics, a CI hook per release (php -l, composer audit, encoded-code, license and docs checks, the kernel's design and code standards) and admin pages. Works on MySQL/MariaDB, PostgreSQL, SQLite, Oracle and MongoDB.</description>
+    </metadata>
+
+    <dependencies>
+        <requires>
+            <extension name="ezformtoken" />
+        </requires>
+        <uses>
+            <extension name="expqueue" />
+        </uses>
+    </dependencies>
+</software>

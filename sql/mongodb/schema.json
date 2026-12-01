@@ -1,0 +1,188 @@
+{
+    "database": "exp_package_registry",
+    "comment": "exp_package_registry on MongoDB: the collections and indexes the kernel's MongoDB schema handler (expMongoSchema) creates from share/db_schema.dba; ./console ext:exp_package_registry:install-schema does it in a running installation.",
+    "collections": [
+        {
+            "name": "exppkg_package",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_package_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "name": 1
+                    },
+                    "options": {
+                        "name": "exppkg_package_exppkg_package_name",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "vendor": 1
+                    },
+                    "options": {
+                        "name": "exppkg_package_exppkg_package_vendor"
+                    }
+                },
+                {
+                    "keys": {
+                        "state": 1,
+                        "crawled": 1
+                    },
+                    "options": {
+                        "name": "exppkg_package_exppkg_package_crawl"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "exppkg_version",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_version_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "package_id": 1,
+                        "version_normalized": 1
+                    },
+                    "options": {
+                        "name": "exppkg_version_exppkg_version_pkg",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "package_id": 1,
+                        "development": 1
+                    },
+                    "options": {
+                        "name": "exppkg_version_exppkg_version_dev"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "exppkg_maintainer",
+            "indexes": [
+                {
+                    "keys": {
+                        "package_id": 1,
+                        "user_id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_maintainer_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "user_id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_maintainer_exppkg_maintainer_user"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "exppkg_download",
+            "indexes": [
+                {
+                    "keys": {
+                        "package_id": 1,
+                        "version_id": 1,
+                        "day_key": 1
+                    },
+                    "options": {
+                        "name": "exppkg_download_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "day_key": 1
+                    },
+                    "options": {
+                        "name": "exppkg_download_exppkg_download_day"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "exppkg_license_key",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_license_key_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "key_hash": 1
+                    },
+                    "options": {
+                        "name": "exppkg_license_key_exppkg_license_key_hash",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "user_id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_license_key_exppkg_license_key_user"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "exppkg_scan",
+            "indexes": [
+                {
+                    "keys": {
+                        "id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_scan_primary",
+                        "unique": true
+                    }
+                },
+                {
+                    "keys": {
+                        "version_id": 1
+                    },
+                    "options": {
+                        "name": "exppkg_scan_exppkg_scan_version"
+                    }
+                },
+                {
+                    "keys": {
+                        "package_id": 1,
+                        "created": 1
+                    },
+                    "options": {
+                        "name": "exppkg_scan_exppkg_scan_pkg"
+                    }
+                }
+            ]
+        }
+    ]
+}
