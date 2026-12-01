@@ -11,7 +11,7 @@ packages.exponential.earth and, with the same code, packages.se7enx.com.
   (SHA-1, SHA-256) and signed (Ed25519), stored outside the web root. Modes: composer (default), metadata (code from
   the VCS host), api (REST and GraphQL only).
 - **Private packages**: metadata and zips only with a license key, as Composer http-basic or bearer.
-- **APIs**: Packagist's (`packages/list.json`, `search.json`, `packages/<name>.json`), REST under `api/` and GraphQL.
+- **APIs**: Packagist's (`packages/list.json`, `search.json`, `packages/<name>.json`), REST under `rest/` and GraphQL.
 - **Web front**: search, package pages with versions, readme, maintainers, downloads and checks; statistics;
   submission. Admin pages in Setup > Package registry (packages, license keys, checks), built to the admin4 rules.
 - **A CI hook per release**: php -l, composer audit, encoded code, license and docs, the kernel's design and API

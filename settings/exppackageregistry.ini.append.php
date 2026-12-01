@@ -11,9 +11,12 @@ Name=Exponential Packages
 Mode=composer
 # The public address (https://packages.exponential.earth). Empty: the scheme and host of each request.
 PublicURL=
-# enabled: the vhost rewrites /packages.json, /p2/, /dists/ ... to /registry/serve/... (doc/hosting.md), so the
-# repository URL is the bare host. disabled: the repository URL is <host>/registry/serve.
+# enabled: /packages.json, /p2/, /dists/ ... at the host's root reach registry/serve (expPackageRegistryRouter, a
+# request/preinput listener; no web server rules needed), so the repository URL is the bare host.
+# disabled: the repository URL is <host>/registry/serve.
 CleanURLs=enabled
+# The siteaccesses that answer the clean URLs; empty: every siteaccess except the administration ones.
+CleanURLSiteAccessList[]
 # Sign every dist zip with the registry's Ed25519 key (<data>/keys).
 SignDists=enabled
 

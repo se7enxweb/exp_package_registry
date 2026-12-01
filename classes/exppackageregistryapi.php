@@ -12,15 +12,15 @@
  *
  * - Packagist's API, same paths and shapes (packages/list.json, search.json, packages/<name>.json, stats.json,
  *   providers), so a Packagist client works against the registry unchanged;
- * - the REST API under api/ (version 1), with what Packagist does not have: the dist checksums and signature of
+ * - the REST API under rest/ (version 1), with what Packagist does not have: the dist checksums and signature of
  *   every version and the results of its checks.
  *
- *   GET api/                                    the registry: name, mode, counts, endpoints
- *   GET api/packages?q=&type=&vendor=&page=     packages (15 a page)
- *   GET api/packages/<vendor>/<name>            one package with its versions
- *   GET api/packages/<vendor>/<name>/versions/<version>   one version (dist, signature, checks)
- *   GET api/packages/<vendor>/<name>/scans      the checks of the package's versions, newest first
- *   GET api/stats                               downloads of the whole registry
+ *   GET rest/                                    the registry: name, mode, counts, endpoints
+ *   GET rest/packages?q=&type=&vendor=&page=     packages (15 a page)
+ *   GET rest/packages/<vendor>/<name>            one package with its versions
+ *   GET rest/packages/<vendor>/<name>/versions/<version>   one version (dist, signature, checks)
+ *   GET rest/packages/<vendor>/<name>/scans      the checks of the package's versions, newest first
+ *   GET rest/stats                               downloads of the whole registry
  *
  * Private packages appear only for a request whose license key opens them. Writes (submission, crawl requests)
  * go through the web pages in this wave; an API for them with personal tokens comes with exp_app_market.
@@ -171,7 +171,7 @@ class expPackageRegistryApi
         return array( 'providers' => $providers );
     }
 
-    /** The REST API (api/<path>). */
+    /** The REST API (rest/<path>). */
     public static function rest( $path, $method, array $query )
     {
         $path = trim( (string) $path, '/' );
@@ -237,7 +237,7 @@ class expPackageRegistryApi
             'key_id' => expPackageRegistrySigner::keyId(),
             'endpoints' => array(
                 'composer' => expPackageRegistry::mode() === 'api' ? null : $base . '/packages.json',
-                'rest' => $base . '/api/',
+                'rest' => $base . '/rest/',
                 'graphql' => $base . '/graphql',
                 'packagist' => array( 'list' => $base . '/packages/list.json', 'search' => $base . '/search.json', 'package' => $base . '/packages/%package%.json' ),
             ),

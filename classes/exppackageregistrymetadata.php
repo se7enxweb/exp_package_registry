@@ -258,7 +258,7 @@ class expPackageRegistryMetadata
                 'name' => expPackageRegistry::name(),
                 'mode' => expPackageRegistry::mode(),
                 'public-key' => $base . '/keys/registry.pub',
-                'api' => $base . '/api/',
+                'api' => $base . '/rest/',
                 'graphql' => $base . '/graphql',
             ),
         );

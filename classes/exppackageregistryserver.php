@@ -20,10 +20,10 @@
  *   packages/<vendor>/<name>.json, /stats.json     Packagist's package API
  *   providers/<vendor>/<name>.json                 packages that provide a name
  *   keys/registry.pub                              the public key of the dist signatures
- *   api/...                                        the REST API (expPackageRegistryApi)
+ *   rest/...                                       the REST API (expPackageRegistryApi)
  *   graphql                                        the GraphQL API (expPackageRegistryGraphQL)
  *
- * In [Registry] Mode=api only api/, graphql and keys/ answer; the Composer paths say 404 with a reason.
+ * In [Registry] Mode=api only rest/, graphql and keys/ answer; the Composer paths say 404 with a reason.
  */
 class expPackageRegistryServer
 {
@@ -50,7 +50,7 @@ class expPackageRegistryServer
     {
         $composerPath = preg_match( '{^(packages\.json|p2/|dists/|downloads/?$)}', $path );
         if ( $composerPath && expPackageRegistry::mode() === 'api' )
-            return self::error( 'This registry serves its API only (api/ and graphql); Composer metadata is switched off.', 404 );
+            return self::error( 'This registry serves its API only (rest/ and graphql); Composer metadata is switched off.', 404 );
 
         if ( $path === 'packages.json' )
             return self::json( expPackageRegistryMetadata::rootJson( expPackageRegistryAuth::requestLicense() ), 200, array( 'Cache-Control: no-cache' ) );
@@ -79,8 +79,8 @@ class expPackageRegistryServer
         if ( preg_match( '{^providers/([a-z0-9_.-]+/[a-z0-9_.-]+?)\.json$}', $path, $m ) )
             return self::json( expPackageRegistryApi::providersJson( $m[1] ) );
 
-        if ( $path === 'api' || strpos( $path, 'api/' ) === 0 )
-            return self::json( expPackageRegistryApi::rest( substr( $path, 4 ), $method, $query ) );
+        if ( $path === 'rest' || strpos( $path, 'rest/' ) === 0 )
+            return self::json( expPackageRegistryApi::rest( substr( $path, 5 ), $method, $query ) );
         if ( $path === 'graphql' )
             return self::json( expPackageRegistryGraphQL::handle( $method, $query ) );
 

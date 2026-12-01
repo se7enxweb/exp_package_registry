@@ -16,27 +16,27 @@ The registry is an Exponential installation with this extension active, on its o
   (`./console ext:exp_package_registry:timer install`).
 - A TLS certificate for the host; Composer refuses plain HTTP.
 
-## Vhost rules (Apache)
+## Clean URLs and the vhost
 
-The Composer and API paths live at the host's root, as on Packagist. With `[Registry] CleanURLs=enabled` the vhost
-rewrites them to the module (put these before the kernel's own rewrite rules):
+The Composer and API paths live at the host's root, as on Packagist. No web server rule is needed for them:
+`expPackageRegistryRouter`, a listener of the kernel's `request/preinput` event (settings/site.ini.append.php),
+maps `/packages.json`, `/p2/`, `/dists/`, `/downloads/`, `/packages/...`, `/search.json`, `/providers/`,
+`/keys/registry.pub`, `/rest/` and `/graphql` to `registry/serve/<path>` before the kernel dispatches the request,
+so they work the same under Apache, nginx, PHP-FPM and Velocity. The REST API is under `/rest/` because the
+kernel's own REST interface answers `/api/`. Set the site's `IndexPage=/registry/list` for its front page.
+
+The one thing the vhost must do is pass Composer's `Authorization` header to PHP:
 
 ```apache
-# Composer sends its license key in Authorization; PHP-FPM sees it only when the vhost passes it on
+# Apache with PHP-FPM (Plesk: Additional Apache directives)
 CGIPassAuth On
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-
-RewriteEngine On
-RewriteRule ^/(packages\.json|p2/.+|dists/.+|downloads/?|packages/list\.json|packages/[^/]+/[^/]+\.json|search\.json|providers/.+|keys/registry\.pub|api(/.*)?|graphql)$ /index.php/registry/serve/$1 [L,QSA]
-RewriteRule ^/packages/([a-z0-9_.-]+/[a-z0-9_.-]+)/?$ /index.php/registry/package/$1 [L]
-RewriteRule ^/?$ /index.php/registry/list [L]
 ```
 
-Plesk: put them in the domain's "Additional Apache directives" (vhost_ssl.conf), not in .htaccess. Behind nginx,
-pass `Authorization` through and do not cache `/p2/` of private packages (the registry sends
+nginx and Velocity pass it as they are. Do not cache `/p2/` of private packages in a front cache (the registry sends
 `Cache-Control: private` for them).
 
-`share/php-server-router.php` does the same for PHP's built-in server (tests).
+`share/php-server-router.php` is a router for PHP's built-in server that does the same mapping (tests).
 
 ## Without rewrites
 

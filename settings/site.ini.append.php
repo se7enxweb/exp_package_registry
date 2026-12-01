@@ -9,6 +9,11 @@ PolicyOmitList[]=registry/list
 PolicyOmitList[]=registry/package
 PolicyOmitList[]=registry/stats
 
+# Clean URLs (/packages.json, /p2/, /dists/ ...) without web server rules: expPackageRegistryRouter maps them to
+# registry/serve before the kernel dispatches the request ([Registry] CleanURLs).
+[Event]
+Listeners[]=request/preinput@expPackageRegistryRouter::preinput
+
 [RegionalSettings]
 TranslationExtensions[]=exp_package_registry
 

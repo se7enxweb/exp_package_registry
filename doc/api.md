@@ -39,16 +39,16 @@ their SHA-256 is stored. In wave 3, exp_app_market makes them for purchases.
 `GET /packages/<vendor>/<name>/stats.json`, `GET /providers/<vendor>/<name>.json`, in Packagist's shapes, so a
 Packagist client (the App Store's Packagist source among them) works with the registry as it is.
 
-## REST (api/)
+## REST (rest/)
 
 | Path | |
 |---|---|
-| `GET /api/` | name, mode, package count, public key, endpoints |
-| `GET /api/packages?q=&type=&vendor=&page=` | packages, 15 a page |
-| `GET /api/packages/<vendor>/<name>` | a package with maintainers, readme and every version (dist checksums, signature, checks) |
-| `GET /api/packages/<vendor>/<name>/versions/<version>` | one version with its last scan |
-| `GET /api/packages/<vendor>/<name>/scans` | the checks of the package's versions |
-| `GET /api/stats` | downloads of the registry |
+| `GET /rest/` | name, mode, package count, public key, endpoints |
+| `GET /rest/packages?q=&type=&vendor=&page=` | packages, 15 a page |
+| `GET /rest/packages/<vendor>/<name>` | a package with maintainers, readme and every version (dist checksums, signature, checks) |
+| `GET /rest/packages/<vendor>/<name>/versions/<version>` | one version with its last scan |
+| `GET /rest/packages/<vendor>/<name>/scans` | the checks of the package's versions |
+| `GET /rest/stats` | downloads of the registry |
 
 Read only in 1.0.0.
 

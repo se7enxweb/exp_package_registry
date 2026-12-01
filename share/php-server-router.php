@@ -2,7 +2,7 @@
 /**
  * A router for PHP's built-in web server that does what the vhost rules of doc/hosting.md do: the Composer and API
  * paths at the host's root (/packages.json, /p2/, /dists/, /downloads/, /packages/<name>.json, /search.json,
- * /providers/, /keys/, /api/, /graphql) go to registry/serve/<path>; a package page /packages/<vendor>/<name> goes to
+ * /providers/, /keys/, /rest/, /graphql) go to registry/serve/<path>; a package page /packages/<vendor>/<name> goes to
  * registry/package/<vendor>/<name>; everything else is the kernel's router (bin/php/velocity-router.php).
  * For tests and development only:
  *
@@ -21,7 +21,7 @@ if ( PHP_SAPI !== 'cli-server' )
 $uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/';
 $path = (string) parse_url( $uri, PHP_URL_PATH );
 $query = (string) parse_url( $uri, PHP_URL_QUERY );
-if ( preg_match( '{^/(packages\.json|p2/.+|dists/.+|downloads/?|packages/list\.json|packages/[^/]+/[^/]+\.json|search\.json|providers/.+|keys/registry\.pub|api(/.*)?|graphql)$}', $path, $m ) )
+if ( preg_match( '{^/(packages\.json|p2/.+|dists/.+|downloads/?|packages/list\.json|packages/[^/]+/[^/]+\.json|search\.json|providers/.+|keys/registry\.pub|rest(/.*)?|graphql)$}', $path, $m ) )
     $target = '/registry/serve/' . $m[1];
 elseif ( preg_match( '{^/packages/([a-z0-9_.-]+/[a-z0-9_.-]+)/?$}', $path, $m ) )
     $target = '/registry/package/' . $m[1];
