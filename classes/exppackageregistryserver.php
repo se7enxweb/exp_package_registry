@@ -183,8 +183,10 @@ class expPackageRegistryServer
     /** Sends a response and ends the request the kernel's way (eZExecution::cleanExit(), which Velocity needs). */
     public static function send( array $response )
     {
-        while ( ob_get_level() > 0 )
-            ob_end_clean();
+        // only what the request wrote so far is dropped: the output buffers themselves stay, since a persistent worker
+        // (Velocity) captures the response through its own buffer
+        if ( ob_get_level() > 0 )
+            ob_clean();
         $texts = array( 200 => 'OK', 304 => 'Not Modified', 400 => 'Bad Request', 401 => 'Unauthorized', 403 => 'Forbidden', 404 => 'Not Found',
                         405 => 'Method Not Allowed', 409 => 'Conflict', 500 => 'Internal Server Error', 501 => 'Not Implemented' );
         $status = isset( $response['status'] ) ? (int) $response['status'] : 200;

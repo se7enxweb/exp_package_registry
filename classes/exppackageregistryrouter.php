@@ -46,7 +46,9 @@ class expPackageRegistryRouter
         $access = eZSiteAccess::current();
         $name = is_array( $access ) && isset( $access['name'] ) ? $access['name'] : '';
         $list = (array) expPackageRegistry::setting( 'Registry', 'CleanURLSiteAccessList', array() );
-        if ( $list ? !in_array( $name, $list, true ) : in_array( $name, (array) eZINI::instance()->variable( 'SiteAccessSettings', 'AdminSiteaccesses' ) ?: array(), true ) )
+        $site = eZINI::instance();
+        $admin = $site->hasVariable( 'SiteAccessSettings', 'AdminSiteaccesses' ) ? (array) $site->variable( 'SiteAccessSettings', 'AdminSiteaccesses' ) : array();
+        if ( $list ? !in_array( $name, $list, true ) : in_array( $name, $admin, true ) )
             return;
         $target = self::map( $uri->uriString() );
         if ( $target !== null )
