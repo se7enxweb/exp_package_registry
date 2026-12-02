@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/exp_package_registry",
     "description": "The Exponential package registry: a Packagist port with Composer v2 metadata, signed dist zips, private packages by license key, REST and GraphQL APIs, a web front and a CI hook per release",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "keywords": [ "Exponential", "Exponential 6", "legacy extension", "composer", "packagist", "package registry", "repository", "app store" ],
     "homepage": "https://github.com/se7enxweb/exp_package_registry",
     "license": "GPL-2.0-or-later",
@@ -18,7 +18,7 @@
         "ext-mbstring": "*",
         "ext-zip": "*",
         "se7enxweb/exponential": "^6.0.14",
-        "se7enxweb/ezpublish-legacy-installer": "*"
+        "se7enxweb/exponential-legacy-installer": "^2.2.6"
     },
     "suggest": {
         "ext-sodium": "signs the dist zips (Ed25519)",
@@ -26,6 +26,7 @@
         "webonyx/graphql-php": "the GraphQL API (the kernel's vendor directory carries it)"
     },
     "extra": {
+        "exponential-extension-name": "exp_package_registry",
         "ezpublish-legacy-extension-name": "exp_package_registry"
     }
 }
