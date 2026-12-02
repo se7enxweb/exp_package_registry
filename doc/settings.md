@@ -7,7 +7,7 @@
 |---|---|
 | `[Registry]` | `Name`, `Mode` (composer, metadata, api), `PublicURL`, `CleanURLs`, `SignDists` |
 | `[Storage]` | `DataDir` (outside the web root) |
-| `[Queue]` | `Use` (auto, expqueue, inline) |
+| `[Queue]` | `Use` (auto, expqueue, inline, timer) |
 | `[Crawler]` | `Interval`, `MaxPerRun`, `MaxVersions`, `ImmutableStableTags`, `KeepDeletedTags` |
 | `[Git]` | `Binary`, `Timeout`, `AllowLocalRepositories`, `AllowPlainHttp`, `DeniedHosts[]` |
 | `[Submission]` | `ReservedVendors[]` |

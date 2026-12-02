@@ -28,8 +28,9 @@ class expPackageRegistryCommand
         'dump' => array( 'Rewrites the Composer metadata of every package', '', array() ),
         'key' => array( 'License keys: key create --scope=<a,b> [--label=] [--days=], key list, key revoke <id>', '[scope:][label:][days:]',
                         array( 'scope' => 'package names or vendor/* patterns, comma-separated', 'label' => 'a label', 'days' => 'expires after this many days' ) ),
-        'timer' => array( 'The systemd timer of the scheduler: timer install|status|uninstall [--dry-run] (root, except status and --dry-run)', '[dry-run][interval:]',
-                          array( 'dry-run' => 'show the units and commands only', 'interval' => 'OnUnitActiveSec of the timer (default 15min)' ) ),
+        'timer' => array( 'The systemd timer of the scheduler: timer install|status|uninstall [--dry-run] [--for-siteaccess=<name>] (root, except status and --dry-run)', '[dry-run][interval:][for-siteaccess:]',
+                          array( 'dry-run' => 'show the units and commands only', 'interval' => 'OnUnitActiveSec of the timer (default 15min)',
+                                 'for-siteaccess' => 'the siteaccess the scheduler runs in (a leaf site whose siteaccess alone has the extension)' ) ),
         'verify' => array( 'Verifies a dist zip against its signature: verify <zip> <signature> <vendor/name> <version> <reference> [--key=<base64 public key>]',
                            '[key:]', array( 'key' => 'the public key (default: this registry\'s)' ) ),
         'status' => array( 'Packages, versions, keys, scans and the data directory at a glance', '', array() ),
@@ -310,13 +311,14 @@ class expPackageRegistryCommand
     {
         $action = $this->args ? $this->args[0] : 'status';
         $root = expPackageRegistry::root();
-        $unit = 'exp-package-registry-' . substr( md5( $root ), 0, 8 );
+        $siteaccess = isset( $this->options['for-siteaccess'] ) ? preg_replace( '/[^A-Za-z0-9_.-]/', '', (string) $this->options['for-siteaccess'] ) : '';
+        $unit = 'exp-package-registry-' . substr( md5( $root . '|' . $siteaccess ), 0, 8 );
         $interval = isset( $this->options['interval'] ) ? preg_replace( '/[^0-9a-z]/', '', (string) $this->options['interval'] ) : '15min';
         $user = function_exists( 'posix_getpwuid' ) ? posix_getpwuid( fileowner( $root ) ) : array( 'name' => 'root' );
         $php = PHP_BINARY;
-        $service = "[Unit]\nDescription=Exponential package registry: queue the crawls that are due ($root)\nAfter=network-online.target\n\n"
+        $service = "[Unit]\nDescription=Exponential package registry: the crawls that are due ($root" . ( $siteaccess !== '' ? ", siteaccess $siteaccess" : '' ) . ")\nAfter=network-online.target\n\n"
                  . "[Service]\nType=oneshot\nUser={$user['name']}\nWorkingDirectory=$root\nNice=15\nIOSchedulingClass=idle\n"
-                 . "ExecStart=$php $root/bin/php/console ext:exp_package_registry:schedule\n";
+                 . "ExecStart=$php $root/bin/php/console ext:exp_package_registry:schedule" . ( $siteaccess !== '' ? " -s $siteaccess" : '' ) . "\n";
         $timer = "[Unit]\nDescription=Exponential package registry scheduler ($root)\n\n[Timer]\nOnBootSec=5min\nOnUnitActiveSec=$interval\nRandomizedDelaySec=60\nPersistent=true\n\n"
                . "[Install]\nWantedBy=timers.target\n";
         $dir = '/etc/systemd/system';

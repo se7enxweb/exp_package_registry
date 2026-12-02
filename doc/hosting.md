@@ -2,6 +2,13 @@
 
 ## The site
 
+The registry runs as its own installation, or as a leaf site of an existing multisite installation: a siteaccess
+(matched by the registry's host) that alone carries the extension, `[ExtensionSettings] ActiveAccessExtensions[]=exp_package_registry`
+in `settings/siteaccess/<siteaccess>/site.ini.append.php`, its tables beside the site's in the same database
+(`ext:exp_package_registry:install-schema -s <siteaccess>` adds the registry's tables only) and its settings in
+`settings/siteaccess/<siteaccess>/exppackageregistry.ini.append.php`. Without expqueue in the installation, set
+`[Queue] Use=timer` and install the scheduler with `timer install --for-siteaccess=<siteaccess>`.
+
 The registry is an Exponential installation with this extension active, on its own host
 (packages.exponential.earth), on the same server as the site of its organisation. What it needs:
 

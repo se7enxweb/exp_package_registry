@@ -26,7 +26,8 @@ SignDists=enabled
 DataDir=
 
 [Queue]
-# auto: through expqueue when it is installed, else in the request or command that asks; expqueue; inline.
+# auto: through expqueue when it is installed, else in the request or command that asks; expqueue; inline;
+# timer: requests are recorded and the scheduler's timer crawls, builds and checks (an installation without expqueue).
 Use=auto
 
 [Crawler]

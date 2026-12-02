@@ -147,17 +147,28 @@ class expPackageRegistry
     public static function useQueue()
     {
         $use = strtolower( (string) self::setting( 'Queue', 'Use', 'auto' ) );
-        if ( $use === 'inline' )
+        if ( $use === 'inline' || $use === 'timer' )
             return false;
         $available = class_exists( 'expQueue' ) && method_exists( 'expQueue', 'installed' ) && expQueue::installed();
         return $available;
     }
 
-    /** Queues a crawl of the package, or runs it now ($sync, or no queue). */
+    /** @return bool whether crawls wait for the scheduler's timer ([Queue] Use=timer: no job queue in the installation) */
+    public static function crawlsByTimer()
+    {
+        return strtolower( (string) self::setting( 'Queue', 'Use', 'auto' ) ) === 'timer';
+    }
+
+    /**
+     * Queues a crawl of the package, or runs it now ($sync, or no queue). With [Queue] Use=timer the request is only
+     * recorded (crawl_requested) and the scheduler's next run crawls it.
+     */
     public static function requestCrawl( expPackageRegistryPackage $package, $sync = false )
     {
         $package->setAttribute( 'crawl_requested', time() );
         $package->store();
+        if ( !$sync && self::crawlsByTimer() )
+            return null;
         if ( $sync || !self::useQueue() )
             return expPackageRegistryCrawler::crawl( $package, array( 'sync' => $sync ) );
         return expQueue::enqueue( 'registry.crawl', array( 'package_id' => (int) $package->attribute( 'id' ) ), array(
@@ -209,7 +220,8 @@ class expPackageRegistry
                 continue;
             try
             {
-                self::requestCrawl( $package, $sync );
+                // without a job queue the scheduler itself crawls (and builds and checks what changed)
+                self::requestCrawl( $package, $sync || !self::useQueue() );
                 $n++;
             }
             catch ( Exception $e )
