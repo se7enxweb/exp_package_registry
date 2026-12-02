@@ -54,7 +54,7 @@ class expPackageRegistryApi
         if ( !empty( $query['vendor'] ) && is_string( $query['vendor'] ) )
             $conditions['vendor'] = strtolower( $query['vendor'] );
         if ( !empty( $query['type'] ) && is_string( $query['type'] ) )
-            $conditions['type'] = $query['type'];
+            $conditions['type'] = array( expPackageRegistryPackage::typeAliases( $query['type'] ) );
         $fields = isset( $query['fields'] ) ? array_intersect( (array) $query['fields'], array( 'type', 'repository', 'abandoned' ) ) : array();
         $names = array();
         $packages = array();

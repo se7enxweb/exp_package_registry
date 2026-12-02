@@ -22,6 +22,23 @@ class expPackageRegistryPackage extends expPackageRegistryObject
 {
     const NAME_PATTERN = '{^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]?|-{0,2})[a-z0-9]+)*$}';
 
+    /**
+     * The Composer types of an Exponential extension: exponential-extension and the original name
+     * ezpublish-legacy-extension (the installer, se7enxweb/exponential-legacy-installer 2.2.6 and later, places both in
+     * extension/). A filter by either one lists both.
+     */
+    const EXTENSION_TYPES = array( 'exponential-extension', 'ezpublish-legacy-extension' );
+
+    /**
+     * The types a filter by $type matches: both extension type names for either of them, else $type itself.
+     *
+     * @return string[]
+     */
+    public static function typeAliases( $type )
+    {
+        return in_array( (string) $type, self::EXTENSION_TYPES, true ) ? self::EXTENSION_TYPES : array( (string) $type );
+    }
+
     public static function definition()
     {
         return array(
@@ -95,7 +112,12 @@ class expPackageRegistryPackage extends expPackageRegistryObject
         if ( !$includePrivate )
             $where[] = "visibility = 'public'";
         if ( $type !== '' )
-            $where[] = "type = '" . $db->escapeString( (string) $type ) . "'";
+        {
+            $types = array();
+            foreach ( self::typeAliases( $type ) as $one )
+                $types[] = "'" . $db->escapeString( $one ) . "'";
+            $where[] = 'type IN (' . implode( ', ', $types ) . ')';
+        }
         if ( $vendor !== '' )
             $where[] = "vendor = '" . $db->escapeString( strtolower( (string) $vendor ) ) . "'";
         foreach ( preg_split( '/\s+/', strtolower( trim( (string) $query ) ), -1, PREG_SPLIT_NO_EMPTY ) as $word )
