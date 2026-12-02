@@ -16,7 +16,9 @@
  * Safety: commands run without a shell (proc_open with an argument list) under a timeout, never prompt, never run
  * hooks, and refuse the ext:: transport; file:// and local paths are allowed only for administrators when
  * [Git] AllowLocalRepositories=enabled. Credentials ([Credential_<name>], or a secret of the kernel's secret store)
- * are passed per command (an HTTP header, GIT_SSH_COMMAND) and never written into the mirror's configuration.
+ * are passed per command (an HTTP header, GIT_SSH_COMMAND) and never written into the mirror's configuration. A
+ * credential with no [Credential_<name>] block is the secret of that name: a token, or an SSH private key (a
+ * read-only deploy key), which is used from a 0600 file under <data>/home/keys.
  */
 class expPackageRegistryGit
 {
@@ -96,6 +98,19 @@ class expPackageRegistryGit
             else
             {
                 $token = class_exists( 'expSecrets' ) ? expSecrets::get( $secretName ) : null;
+                // a secret that holds an SSH private key (a read-only deploy key): written to a 0600 file under the
+                // data directory for ssh -i, never into the mirror's configuration
+                if ( is_string( $token ) && strpos( $token, '-----BEGIN OPENSSH PRIVATE KEY-----' ) !== false )
+                {
+                    $keyFile = expPackageRegistry::dir( 'home/keys' ) . '/' . preg_replace( '/[^A-Za-z0-9_.-]/', '', $credential ) . '.key';
+                    $old = umask( 0077 );
+                    if ( !is_file( $keyFile ) || hash_file( 'sha256', $keyFile ) !== hash( 'sha256', rtrim( $token ) . "\n" ) )
+                        file_put_contents( $keyFile, rtrim( $token ) . "\n", LOCK_EX );
+                    umask( $old );
+                    chmod( $keyFile, 0600 );
+                    $ssh .= ' -o IdentitiesOnly=yes -i ' . escapeshellarg( $keyFile );
+                    $token = null;
+                }
                 if ( ( $token === null || $token === '' ) && $ini->hasVariable( $block, 'TokenFile' ) && is_readable( $ini->variable( $block, 'TokenFile' ) ) )
                     $token = trim( (string) file_get_contents( $ini->variable( $block, 'TokenFile' ) ) );
                 if ( $token !== null && $token !== '' )
