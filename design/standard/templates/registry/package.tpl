@@ -44,6 +44,7 @@
 <h2 class="epr-h2" id="epr-checks-title">{'Checks of %v'|i18n( 'extension/exp_package_registry',, hash( '%v', $selected.version ) )|wash}</h2>
 <p>{include uri='design:registry/parts/state.tpl' state=$scan.state} {$scan.summary|wash} <span class="epr-muted">{$scan.runner|wash} · {$scan.finished_text|wash}</span></p>
 {include uri='design:registry/parts/checks.tpl' checks=$scan.checks}
+{include uri='design:registry/parts/matrix.tpl' matrix=$scan.matrix}
 </section>
 {/if}
 {if $can_maintain}{include uri='design:registry/parts/seller.tpl' keys=$seller_keys counts=$seller_counts dashboard=$seller_dashboard}{/if}

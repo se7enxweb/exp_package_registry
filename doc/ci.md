@@ -34,7 +34,23 @@ interface expPackageRegistryCiRunner
 
 - `local` runs the checks in the worker, in `<data>/ci/work/<scan id>` (the zip unpacked, unsafe entries refused),
   every tool at nice 15 under a timeout.
-- `cluster` (stub in 1.0.0) writes `<data>/ci/requests/<scan id>.json` (package, version, reference, dist URL and
-  SHA-256, the matrix of `[ClusterRunner] Matrix[]` or `FullMatrix[]` for private packages) and leaves the scan
-  `pending`. A cluster runner reports back through `expPackageRegistryScanner::complete( $scan, $result )`
-  (wave 3: an authenticated POST endpoint), with `checks` and `matrix` (exponential, php, database, status).
+- `cluster` writes `<data>/ci/requests/<scan id>.json` (package, version, reference, dist URL and SHA-256, the matrix of
+  `[ClusterRunner] Matrix[]`, or `FullMatrix[]` for private packages) and leaves the scan `pending`. The cluster runner,
+  `./console ext:exp_package_registry:ci` (its timer: `timer install --ci`, nice 19, idle I/O, one request a run), takes
+  the requests oldest first, unpacks each release in tmpfs (`[ClusterRunner] WorkDir`, never below `MinFreeGB` free), runs
+  every check above there and then every cell of the matrix, and reports through `expPackageRegistryScanner::complete()`;
+  the request moves to `ci/done`.
+
+### The compatibility matrix
+
+A cell is an Exponential version, a PHP version and a database. Its parts:
+
+| Part | Passed | Skipped | Failed |
+|---|---|---|---|
+| php | every PHP file lints clean with that PHP (`PhpBinaries[<version>]`) | no such PHP on the runner, or composer.json does not support it ("not supported") | a syntax error |
+| exponential | the release's requirement of the kernel (`KernelPackages[]`) allows the version, or it has none | the requirement excludes it ("not supported") | - |
+| database | the release's own `sql/<engine>/schema.sql` runs in a throwaway database (SQLite in memory; other engines on `DatabaseDSN[<engine>]`), or it has no schema of its own | no test server for the engine: never reported as passed | a statement fails (its number and the error) |
+
+Every release gets `Matrix[]` (the latest Exponential; PHP 8.1 and the newest; MySQL, PostgreSQL, SQLite); private (paid)
+packages get `FullMatrix[]` (five databases, PHP 7.4 to 8.5). The check "Compatibility matrix" sums the cells (never
+blocking: a declared range is not a failure); the package page shows the table under the release's checks.

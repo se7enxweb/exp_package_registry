@@ -2,6 +2,11 @@
 
 ## 1.0.0 (unreleased)
 
+- Added: the cluster runner (ext:exp_package_registry:ci, timer install --ci): the checks and the compatibility matrix of
+  each release in tmpfs ([ClusterRunner] Matrix[] for every release, FullMatrix[] for private packages; PHP lint per
+  version, the composer.json php and kernel requirements, the release's own schema in a throwaway database), shown on
+  the package page.
+
 - Added: the seller side next to the package (registry/seller and the Licenses section of a package's page, for its
   maintainers and administrators): the license keys that open a package by state, with their uses and last use,
   downloads and the checks of the newest release, and a link to the store's seller dashboard ([Registry]

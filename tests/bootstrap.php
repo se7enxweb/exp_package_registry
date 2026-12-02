@@ -16,5 +16,5 @@ if ( !class_exists( 'eZPersistentObject' ) )
 }
 foreach ( array( 'exppackageregistryschema', 'exppackageregistryobject', 'exppackageregistryversionparser', 'exppackageregistrymetadata',
                  'exppackageregistrymarkdown', 'exppackageregistrylicensekey', 'exppackageregistrysigner', 'exppackageregistrycirunner',
-                 'exppackageregistrylocalcirunner', 'exppackageregistryrouter' ) as $file )
+                 'exppackageregistrylocalcirunner', 'exppackageregistryrouter', 'exppackageregistrymatrix', 'exppackageregistryclusterci' ) as $file )
     require_once dirname( __DIR__ ) . '/classes/' . $file . '.php';

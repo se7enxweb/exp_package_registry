@@ -72,6 +72,7 @@ html[data-theme="dark"] .epr-page {
 
 .epr-title { font-size: 1.9rem; margin: 0 0 var(--epr-space-2); overflow-wrap: anywhere; }
 .epr-h2 { font-size: 1.25rem; margin: 0 0 var(--epr-space-3); }
+.epr-h3 { font-size: 1.05rem; margin: var(--epr-space-4) 0 var(--epr-space-2); }
 .epr-lead { color: var(--epr-muted); font-size: 1.05rem; margin: 0 0 var(--epr-space-3); }
 .epr-hero, .epr-section, .epr-package-head { margin: 0 0 var(--epr-space-5); }
 .epr-pre, .epr-readme pre { background: var(--epr-code-bg); border: 1px solid var(--epr-line); border-radius: var(--epr-radius); padding: var(--epr-space-2) var(--epr-space-3); overflow-x: auto; font-family: var(--epr-mono); font-size: 0.9rem; }

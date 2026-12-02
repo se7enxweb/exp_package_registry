@@ -72,8 +72,8 @@ class expPackageRegistryScanner
         return self::complete( $scan, $result );
     }
 
-    /** Unpacks the version's dist (building it first if needed) into a fresh work directory. @return string */
-    protected static function unpack( expPackageRegistryPackage $package, expPackageRegistryVersion $version, expPackageRegistryScan $scan )
+    /** Unpacks the version's dist (building it first if needed) into a fresh work directory ($work: a given one, e.g. in tmpfs). @return string */
+    public static function unpack( expPackageRegistryPackage $package, expPackageRegistryVersion $version, expPackageRegistryScan $scan, $work = null )
     {
         if ( $version->distPath() === '' || !is_file( $version->distPath() ) )
         {
@@ -87,7 +87,10 @@ class expPackageRegistryScanner
         }
         else
             $zipFile = $version->distPath();
-        $work = expPackageRegistry::dir( 'ci/work/' . (int) $scan->attribute( 'id' ) );
+        if ( $work === null )
+            $work = expPackageRegistry::dir( 'ci/work/' . (int) $scan->attribute( 'id' ) );
+        elseif ( !is_dir( $work ) && !@mkdir( $work, 0700, true ) )
+            throw new RuntimeException( 'cannot create the work directory' );
         $zip = new ZipArchive();
         if ( $zip->open( $zipFile ) !== true )
             throw new RuntimeException( 'the dist zip could not be opened' );

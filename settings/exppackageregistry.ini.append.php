@@ -134,13 +134,43 @@ Rules[unserialize-request]=*.php|/\bunserialize\s*\(\s*\$_(GET|POST|REQUEST|COOK
 Rules[inline-script-admin]=design/admin*/templates/*.tpl|/<script>(?!\s*<\/script>)/|no inline script in admin templates (CSP)
 
 [ClusterRunner]
-# The cluster's CI runners (wave 3). A request is written to <data>/ci/requests/<scan>.json until they exist.
+# The cluster runner (ext:exp_package_registry:ci, its timer: timer install --ci): [Scan] Runner=cluster hands each
+# release to it through <data>/ci/requests/<scan>.json; it runs the checks and the matrix in tmpfs and reports back.
 Endpoint=
+# Every release: the latest Exponential, PHP 8.1 and the newest, MySQL, PostgreSQL and SQLite (follow-up 17)
 Matrix[]
-Matrix[]=exponential=6.0.x;php=8.1;database=mysql
-Matrix[]=exponential=6.0.x;php=8.5;database=postgresql
-Matrix[]=exponential=6.0.x;php=8.5;database=sqlite
+Matrix[]=exponential=6.0.x;php=8.1,8.5;database=mysql,postgresql,sqlite
+# Paid (private) apps: the full matrix, five databases and PHP 7.4 to 8.5
 FullMatrix[]
 FullMatrix[]=exponential=6.0.x;php=7.4..8.5;database=mysql,postgresql,sqlite,oracle,mongodb
+# The PHP versions a range covers, and the binary of each on the runner (a missing one: that cell is skipped)
+PhpVersions[]
+PhpVersions[]=7.4
+PhpVersions[]=8.0
+PhpVersions[]=8.1
+PhpVersions[]=8.2
+PhpVersions[]=8.3
+PhpVersions[]=8.4
+PhpVersions[]=8.5
+PhpBinaries[]
+PhpBinaries[7.4]=/opt/plesk/php/7.4/bin/php
+PhpBinaries[8.0]=/opt/plesk/php/8.0/bin/php
+PhpBinaries[8.1]=/opt/plesk/php/8.1/bin/php
+PhpBinaries[8.2]=/opt/plesk/php/8.2/bin/php
+PhpBinaries[8.3]=/opt/plesk/php/8.3/bin/php
+PhpBinaries[8.4]=/opt/plesk/php/8.4/bin/php
+PhpBinaries[8.5]=/opt/plesk/php/8.5/bin/php
+# The kernel packages whose requirement is checked against the matrix's Exponential version
+KernelPackages[]
+KernelPackages[]=se7enxweb/exponential
+# Throwaway test servers for a release's own schema (PDO DSN of a database that may be emptied), per engine;
+# credentials in the secret store as <DatabaseSecret>_<engine> ({"user":...,"password":...}). SQLite runs in memory.
+# Without a server the cell's database part is "skipped", never passed.
+DatabaseDSN[]
+DatabaseSecret=registry_ci_database
+# The work directory (tmpfs) and the space it always leaves free; requests per run
+WorkDir=/dev/shm/exp-registry-ci
+MinFreeGB=15
+MaxPerRun=1
 
 */ ?>

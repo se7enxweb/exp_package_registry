@@ -28,11 +28,14 @@ class expPackageRegistryCommand
         'dump' => array( 'Rewrites the Composer metadata of every package', '', array() ),
         'key' => array( 'License keys: key create --scope=<a,b> [--label=] [--days=], key list, key revoke <id>', '[scope:][label:][days:]',
                         array( 'scope' => 'package names or vendor/* patterns, comma-separated', 'label' => 'a label', 'days' => 'expires after this many days' ) ),
-        'timer' => array( 'The systemd timer of the scheduler: timer install|status|uninstall [--dry-run] [--for-siteaccess=<name>] (root, except status and --dry-run)', '[dry-run][interval:][for-siteaccess:]',
+        'timer' => array( 'The systemd timer of the scheduler: timer install|status|uninstall [--dry-run] [--for-siteaccess=<name>] (root, except status and --dry-run)', '[dry-run][interval:][for-siteaccess:][ci]',
                           array( 'dry-run' => 'show the units and commands only', 'interval' => 'OnUnitActiveSec of the timer (default 15min)',
-                                 'for-siteaccess' => 'the siteaccess the scheduler runs in (a leaf site whose siteaccess alone has the extension)' ) ),
+                                 'for-siteaccess' => 'the siteaccess the scheduler runs in (a leaf site whose siteaccess alone has the extension)',
+                                 'ci' => 'the timer of the cluster runner (ext:exp_package_registry:ci) instead of the scheduler' ) ),
         'verify' => array( 'Verifies a dist zip against its signature: verify <zip> <signature> <vendor/name> <version> <reference> [--key=<base64 public key>]',
                            '[key:]', array( 'key' => 'the public key (default: this registry\'s)' ) ),
+        'ci' => array( 'Runs the cluster runner\'s CI requests (checks and compatibility matrix in tmpfs): ci [--scan=<id>]', '[scan:]',
+                     array( 'scan' => 'only this scan\'s request' ) ),
         'status' => array( 'Packages, versions, keys, scans and the data directory at a glance', '', array() ),
     );
 
@@ -321,6 +324,15 @@ class expPackageRegistryCommand
                  . "ExecStart=$php $root/bin/php/console ext:exp_package_registry:schedule" . ( $siteaccess !== '' ? " -s $siteaccess" : '' ) . "\n";
         $timer = "[Unit]\nDescription=Exponential package registry scheduler ($root)\n\n[Timer]\nOnBootSec=5min\nOnUnitActiveSec=$interval\nRandomizedDelaySec=60\nPersistent=true\n\n"
                . "[Install]\nWantedBy=timers.target\n";
+        if ( !empty( $this->options['ci'] ) )
+        {
+            // the cluster runner (ci): lowest CPU and I/O priority, never two at once (oneshot), tmpfs work directory
+            $unit = 'exp-package-registry-ci-' . substr( md5( $root . '|' . $siteaccess ), 0, 8 );
+            $service = "[Unit]\nDescription=Exponential package registry: the cluster runner's CI requests ($root" . ( $siteaccess !== '' ? ", siteaccess $siteaccess" : '' ) . ")\nAfter=network-online.target\n\n"
+                     . "[Service]\nType=oneshot\nUser={$user['name']}\nWorkingDirectory=$root\nNice=19\nIOSchedulingClass=idle\nCPUWeight=10\nTimeoutStartSec=3600\n"
+                     . "ExecStart=$php $root/bin/php/console ext:exp_package_registry:ci" . ( $siteaccess !== '' ? " -s $siteaccess" : '' ) . "\n";
+            $timer = str_replace( 'scheduler', 'cluster runner', $timer );
+        }
         $dir = '/etc/systemd/system';
         if ( $action === 'status' )
         {
@@ -363,6 +375,13 @@ class expPackageRegistryCommand
         $ok = expPackageRegistrySigner::verify( $signature, $sha256, $name, $version, $reference, $key );
         $this->cli->output( ( $ok ? 'PASS' : 'FAIL' ) . " signature of $name $version (sha256 $sha256)" );
         return $ok ? 0 : 1;
+    }
+
+    protected function cmdCi()
+    {
+        $ci = new expPackageRegistryClusterCi();
+        $ci->say = function ( $text ) { $this->cli->output( $text ); };
+        return $ci->run( isset( $this->options['scan'] ) ? (int) $this->options['scan'] : 0 ) ? 1 : 0;
     }
 
     protected function cmdStatus()

@@ -25,6 +25,7 @@ class expPackageRegistryScan extends expPackageRegistryObject
             'name' => 'exppkg_scan',
             'function_attributes' => array(
                 'checks' => 'checks',
+                'matrix' => 'matrix',
                 'finished_text' => 'finishedText',
                 'version_text' => 'versionText',
                 'package_name' => 'packageName',
@@ -63,6 +64,13 @@ class expPackageRegistryScan extends expPackageRegistryObject
     {
         $results = json_decode( (string) $this->attribute( 'results' ), true );
         return isset( $results['checks'] ) && is_array( $results['checks'] ) ? $results['checks'] : array();
+    }
+
+    /** @return array the compatibility matrix of the cluster runner: exponential, php, database, status, notes per cell */
+    public function matrix()
+    {
+        $results = json_decode( (string) $this->attribute( 'results' ), true );
+        return isset( $results['matrix'] ) && is_array( $results['matrix'] ) ? $results['matrix'] : array();
     }
 
     public function finishedText()
