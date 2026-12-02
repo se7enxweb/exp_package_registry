@@ -192,7 +192,20 @@ class expPackageRegistryServer
         $status = isset( $response['status'] ) ? (int) $response['status'] : 200;
         header( ( isset( $_SERVER['SERVER_PROTOCOL'] ) ? $_SERVER['SERVER_PROTOCOL'] : 'HTTP/1.1' ) . ' ' . $status . ' ' . ( isset( $texts[$status] ) ? $texts[$status] : '' ), true, $status );
         header( 'X-Content-Type-Options: nosniff' );
-        foreach ( isset( $response['headers'] ) ? $response['headers'] : array() as $h )
+        // no shared cache in front of the site (Velocity's response cache, a front proxy) may hold a registry answer:
+        // what it says depends on the license key and on the last crawl. "no-cache" alone is not enough, a cache that
+        // falls back to its default lifetime keeps it; s-maxage=0 is understood by all of them. Browsers and Composer
+        // still follow max-age.
+        $headers = isset( $response['headers'] ) ? $response['headers'] : array();
+        $cc = null;
+        foreach ( $headers as $i => $h )
+            if ( stripos( $h, 'Cache-Control:' ) === 0 )
+                $cc = $i;
+        if ( $cc === null )
+            $headers[] = 'Cache-Control: no-cache, max-age=0, s-maxage=0';
+        elseif ( stripos( $headers[$cc], 's-maxage' ) === false )
+            $headers[$cc] .= ', s-maxage=0';
+        foreach ( $headers as $h )
             header( $h );
         if ( isset( $response['file'] ) )
         {
