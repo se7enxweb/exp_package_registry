@@ -11,6 +11,10 @@
  */
 
 $root = dirname( __DIR__, 4 );
+// an extension linked into the installation from elsewhere (extension/<name> is a symbolic link): __DIR__ is the
+// link's target, so the installation is the folder the command runs in
+if ( !is_file( $root . '/autoload.php' ) && is_file( getcwd() . '/autoload.php' ) )
+    $root = getcwd();
 chdir( $root );
 require_once $root . '/autoload.php';
 expPackageRegistryCommand::main( 'build' );
