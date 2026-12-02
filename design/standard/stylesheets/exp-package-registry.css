@@ -1,6 +1,6 @@
 /* exp_package_registry: the public pages of the registry (registry/list, package, stats, submit).
-   Every colour, radius and space is a token below, with a light and a dark value; the pages follow the visitor's
-   colour scheme and a site's explicit data-theme. No template carries inline CSS (tests/unit/StylingRulesTest.php).
+   Every colour, radius and space is a token below, with a light and a dark value; the pages follow the site's own
+   colour mode (html[data-theme="dark"]), not the system's, so they never turn dark inside a light site. No template carries inline CSS (tests/unit/StylingRulesTest.php).
    Loaded through design.ini [StylesheetSettings] FrontendCSSFileList. */
 
 .epr-page {
@@ -34,26 +34,6 @@
     padding: var(--epr-space-3);
     line-height: 1.5;
 }
-@media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .epr-page {
-        --epr-ink: #e6e9ef;
-        --epr-muted: #a3acbb;
-        --epr-surface: #141821;
-        --epr-soft: #1c2230;
-        --epr-line: #2f3747;
-        --epr-accent: #7aa7ff;
-        --epr-on-accent: #0b1220;
-        --epr-ok: #7ad69b;
-        --epr-ok-bg: #143322;
-        --epr-bad: #ff9a8f;
-        --epr-bad-bg: #3a1714;
-        --epr-warn: #ffcb6b;
-        --epr-warn-bg: #3a2a0c;
-        --epr-info: #9cc0ff;
-        --epr-info-bg: #16243d;
-        --epr-code-bg: #1c2230;
-    }
-}
 html[data-theme="dark"] .epr-page {
     --epr-ink: #e6e9ef;
     --epr-muted: #a3acbb;
@@ -74,6 +54,7 @@ html[data-theme="dark"] .epr-page {
 }
 
 .epr-page a { color: var(--epr-accent); }
+.epr-page h1, .epr-page h2, .epr-page h3, .epr-page h4 { color: inherit; }
 .epr-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .epr-muted { color: var(--epr-muted); }
 .epr-nowrap { white-space: nowrap; }

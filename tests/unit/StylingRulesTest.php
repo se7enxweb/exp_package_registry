@@ -47,7 +47,7 @@ class StylingRulesTest extends TestCase
         $css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/design/standard/stylesheets/exp-package-registry.css' );
         preg_match_all( '/(--epr-[a-z0-9-]+)\s*:\s*#/', $css, $m );
         foreach ( array_unique( $m[1] ) as $token )
-            $this->assertGreaterThanOrEqual( 3, substr_count( $css, $token . ':' ), "$token needs a dark value (prefers-color-scheme and data-theme)" );
+            $this->assertGreaterThanOrEqual( 2, substr_count( $css, $token . ':' ), "$token needs a dark value (html[data-theme=dark])" );
         // colour literals only in token definitions
         foreach ( explode( "\n", $css ) as $line )
             if ( preg_match( '/#[0-9a-f]{3,6}\b/i', $line ) )
