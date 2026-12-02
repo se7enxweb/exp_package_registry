@@ -90,6 +90,33 @@ class expPackageRegistryLicenseKey extends expPackageRegistryObject
                                                             array( 'offset' => (int) $offset, 'length' => (int) $limit ), true );
     }
 
+    /**
+     * The keys that open a package (exactly, by vendor/* or *), newest first: the seller side of the package page.
+     * @return expPackageRegistryLicenseKey[]
+     */
+    public static function fetchCovering( $packageName, $limit = 500 )
+    {
+        $out = array();
+        foreach ( self::fetchList( 0, 5000 ) as $key )
+        {
+            if ( $key->covers( $packageName ) && count( $out ) < (int) $limit )
+                $out[] = $key;
+        }
+        return $out;
+    }
+
+    /** @return array active, expired and revoked: how many of the keys are in each state, and their uses */
+    public static function counts( array $keys )
+    {
+        $out = array( 'active' => 0, 'expired' => 0, 'revoked' => 0, 'uses' => 0 );
+        foreach ( $keys as $key )
+        {
+            $out[$key->status()]++;
+            $out['uses'] += (int) $key->attribute( 'uses' );
+        }
+        return $out;
+    }
+
     /** @return string[] */
     public function scopeList()
     {

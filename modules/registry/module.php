@@ -7,6 +7,7 @@
  *   registry/list              search and browse
  *   registry/package/<v>/<n>   a package: versions, readme, maintainers, downloads, checks
  *   registry/stats             downloads of the whole registry
+ *   registry/seller            the signed-in user's packages: license keys, downloads, checks (its maintainers only)
  * Policies:
  *   registry/submit            registry/submit (submit a package by its repository URL)
  *   registry/admin             registry/admin, registry/keys, registry/scans, registry/action (administration)
@@ -72,6 +73,12 @@ $ViewList['scans'] = array(
 $ViewList['action'] = array(
     'script' => 'action.php',
     'functions' => array( 'submit' ),
+    'params' => array() );
+
+// the seller side: the packages a signed-in user maintains, with the license keys that open them (maintainers only)
+$ViewList['seller'] = array(
+    'script' => 'seller.php',
+    'functions' => array( 'read' ),
     'params' => array() );
 
 $FunctionList = array();

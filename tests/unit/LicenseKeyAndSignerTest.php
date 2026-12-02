@@ -18,6 +18,16 @@ class LicenseKeyAndSignerTest extends TestCase
         $this->assertSame( 'revoked', ( new expPackageRegistryLicenseKey( array( 'scope' => '*', 'revoked' => 1, 'expires' => 0 ) ) )->status() );
     }
 
+    public function testCountsOfTheSellerSide(): void
+    {
+        $keys = array(
+            new expPackageRegistryLicenseKey( array( 'scope' => 'a/b', 'revoked' => 0, 'expires' => 0, 'uses' => 3 ) ),
+            new expPackageRegistryLicenseKey( array( 'scope' => 'a/*', 'revoked' => 0, 'expires' => time() - 5, 'uses' => 2 ) ),
+            new expPackageRegistryLicenseKey( array( 'scope' => '*', 'revoked' => 1, 'expires' => 0, 'uses' => 0 ) ),
+        );
+        $this->assertSame( array( 'active' => 1, 'expired' => 1, 'revoked' => 1, 'uses' => 5 ), expPackageRegistryLicenseKey::counts( $keys ) );
+    }
+
     public function testSignatureVerifies(): void
     {
         if ( !function_exists( 'sodium_crypto_sign_keypair' ) )

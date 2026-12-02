@@ -8,6 +8,8 @@ PolicyOmitList[]=registry/serve
 PolicyOmitList[]=registry/list
 PolicyOmitList[]=registry/package
 PolicyOmitList[]=registry/stats
+# the seller side checks the sign-in itself and shows only the packages the user maintains
+PolicyOmitList[]=registry/seller
 
 # Clean URLs (/packages.json, /p2/, /dists/ ...) without web server rules: expPackageRegistryRouter maps them to
 # registry/serve before the kernel dispatches the request ([Registry] CleanURLs).

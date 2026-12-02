@@ -19,6 +19,9 @@ CleanURLs=enabled
 CleanURLSiteAccessList[]
 # Sign every dist zip with the registry's Ed25519 key (<data>/keys).
 SignDists=enabled
+# The store's seller dashboard (sales, payouts, refunds, reviews), linked from the seller side of the registry
+# (registry/seller and each package's Licenses): e.g. https://appstore.se7enx.com/market/seller. Empty: no link.
+SellerDashboardURL=
 
 [Storage]
 # Git mirrors, dist zips, signing keys, the metadata cache and CI work directories. Must be outside the web root.

@@ -46,6 +46,7 @@
 {include uri='design:registry/parts/checks.tpl' checks=$scan.checks}
 </section>
 {/if}
+{if $can_maintain}{include uri='design:registry/parts/seller.tpl' keys=$seller_keys counts=$seller_counts dashboard=$seller_dashboard}{/if}
 </div>
 
 <aside class="epr-side">

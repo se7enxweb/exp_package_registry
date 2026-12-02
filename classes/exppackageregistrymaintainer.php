@@ -42,6 +42,15 @@ class expPackageRegistryMaintainer extends expPackageRegistryObject
         return (array) eZPersistentObject::fetchObjectList( self::definition(), null, array( 'package_id' => (int) $packageID ), null, null, true );
     }
 
+    /** @return int[] the ids of the packages a user maintains */
+    public static function packageIDsOf( $userID )
+    {
+        $ids = array();
+        foreach ( (array) eZPersistentObject::fetchObjectList( self::definition(), null, array( 'user_id' => (int) $userID ), null, null, true ) as $row )
+            $ids[] = (int) $row->attribute( 'package_id' );
+        return $ids;
+    }
+
     /** @return bool whether the user maintains the package */
     public static function isMaintainer( $packageID, $userID )
     {

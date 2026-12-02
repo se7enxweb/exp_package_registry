@@ -52,6 +52,11 @@ $tpl->setVariable( 'can_maintain', $canMaintain );
 $tpl->setVariable( 'repository_url', expPackageRegistry::composerUrl() );
 $tpl->setVariable( 'registry_host', expPackageRegistry::host() );
 $tpl->setVariable( 'show_repository', !$package->isPrivate() );
+// the seller side (maintainers and administrators): the license keys that open the package, and the store's dashboard
+$sellerKeys = $canMaintain ? expPackageRegistryLicenseKey::fetchCovering( $name ) : array();
+$tpl->setVariable( 'seller_keys', $sellerKeys );
+$tpl->setVariable( 'seller_counts', expPackageRegistryLicenseKey::counts( $sellerKeys ) );
+$tpl->setVariable( 'seller_dashboard', (string) expPackageRegistry::setting( 'Registry', 'SellerDashboardURL', '' ) );
 
 $Result = array();
 $Result['content'] = $tpl->fetch( 'design:registry/package.tpl' );

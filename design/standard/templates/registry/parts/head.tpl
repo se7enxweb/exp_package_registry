@@ -11,5 +11,6 @@
 <a href={'/registry/list'|ezurl}>{'Browse'|i18n( 'extension/exp_package_registry' )}</a>
 <a href={'/registry/stats'|ezurl}>{'Statistics'|i18n( 'extension/exp_package_registry' )}</a>
 <a href={'/registry/submit'|ezurl}>{'Submit'|i18n( 'extension/exp_package_registry' )}</a>
+<a href={'/registry/seller'|ezurl}>{'Your packages'|i18n( 'extension/exp_package_registry' )}</a>
 </nav>
 </header>
