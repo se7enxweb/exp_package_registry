@@ -56,14 +56,13 @@ class expPackageRegistryAuth
     /** @return expPackageRegistryLicenseKey|null the request's key when it is valid and active */
     public static function requestLicense()
     {
-        static $cache = array();
         $key = self::requestKey();
         if ( $key === '' )
             return null;
-        if ( array_key_exists( $key, $cache ) )
-            return $cache[$key];
         $license = expPackageRegistryLicenseKey::fetchByKey( $key );
-        return $cache[$key] = ( $license && $license->isActive() ) ? $license : null;
+        // no cache across calls: under a persistent worker (Velocity) a static survived requests and kept a revoked or
+        // expired key valid in that worker until it restarted
+        return ( $license && $license->isActive() ) ? $license : null;
     }
 
     /**
