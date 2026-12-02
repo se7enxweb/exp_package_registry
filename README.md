@@ -43,6 +43,8 @@ composer config http-basic.packages.exponential.earth <account> <license key>
 
 ## Documentation
 
+- [doc/registry.md](doc/registry.md): using packages.exponential.earth and packages.se7enx.com: installing, signed
+  dists, private packages, submitting, the checks (German: [doc/ger-de/registry.md](doc/ger-de/registry.md))
 - [doc/port-plan.md](doc/port-plan.md): what was ported from Packagist and how it maps
 - [doc/hosting.md](doc/hosting.md): the vhost, the data directory, the timer and the worker
 - [doc/settings.md](doc/settings.md): every setting
