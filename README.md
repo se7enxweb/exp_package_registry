@@ -57,3 +57,5 @@ composer config http-basic.packages.exponential.earth <account> <license key>
 
 GNU General Public License v2.0 (or any later version). The version normalization follows composer/semver and the
 metadata minification composer/metadata-minifier (both MIT).
+
+**Official status:** Officially Supported for Exponential 6.

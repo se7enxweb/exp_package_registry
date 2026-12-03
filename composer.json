@@ -26,6 +26,7 @@
         "webonyx/graphql-php": "the GraphQL API (the kernel's vendor directory carries it)"
     },
     "extra": {
+        "exponential": { "status": "supported" },
         "exponential-extension-name": "exp_package_registry",
         "ezpublish-legacy-extension-name": "exp_package_registry"
     }
