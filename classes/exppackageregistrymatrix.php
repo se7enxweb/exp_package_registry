@@ -82,6 +82,20 @@ class expPackageRegistryMatrix
      */
     public static function satisfies( $version, $constraint )
     {
+        // a line ("6.0.x", the matrix's latest Exponential): supported when a release of the line satisfies the
+        // constraint (^6.0.14 allows 6.0.x), not only its .0
+        if ( preg_match( '/^v?(\d+(?:\.\d+)*)\.(x|\*)$/i', trim( (string) $version ), $m ) )
+        {
+            for ( $patch = 0; $patch < 200; $patch++ )
+            {
+                $r = self::satisfies( $m[1] . '.' . $patch, $constraint );
+                if ( $r === null )
+                    return null;
+                if ( $r )
+                    return true;
+            }
+            return false;
+        }
         $version = self::normalize( $version );
         if ( $version === null )
             return null;

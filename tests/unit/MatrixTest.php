@@ -41,6 +41,12 @@ class MatrixTest extends PHPUnit\Framework\TestCase
         $this->assertTrue( expPackageRegistryMatrix::satisfies( '6.0.x', '^6.0' ) );
         $this->assertFalse( expPackageRegistryMatrix::satisfies( '6.0.x', '~5.4' ) );
         $this->assertTrue( expPackageRegistryMatrix::satisfies( '6.0.x', '6.0.*' ) );
+        // a line is supported when a release of it is (the matrix's latest 6.0.x and a kernel requirement ^6.0.14)
+        $this->assertTrue( expPackageRegistryMatrix::satisfies( '6.0.x', '^6.0.14' ) );
+        $this->assertTrue( expPackageRegistryMatrix::satisfies( '6.0.x', '>=6.0.10 <6.0.20' ) );
+        $this->assertFalse( expPackageRegistryMatrix::satisfies( '6.0.x', '^6.1' ) );
+        $this->assertFalse( expPackageRegistryMatrix::satisfies( '6.0.x', '^5.4.2' ) );
+        $this->assertNull( expPackageRegistryMatrix::satisfies( '6.0.x', 'dev-main' ) );
         $this->assertTrue( expPackageRegistryMatrix::satisfies( '8.3', '*' ) );
         $this->assertNull( expPackageRegistryMatrix::satisfies( '8.3', 'dev-main' ) );
     }
