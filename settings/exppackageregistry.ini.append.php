@@ -168,7 +168,8 @@ KernelPackages[]=se7enxweb/exponential
 # Without a server the cell's database part is "skipped", never passed.
 DatabaseDSN[]
 DatabaseSecret=registry_ci_database
-# The work directory (tmpfs) and the space it always leaves free; requests per run
+# The work directory (tmpfs; each registry and user works in <WorkDir>-<uid>-<hash> beside it) and the space it
+# always leaves free; requests per run
 WorkDir=/dev/shm/exp-registry-ci
 MinFreeGB=15
 MaxPerRun=1

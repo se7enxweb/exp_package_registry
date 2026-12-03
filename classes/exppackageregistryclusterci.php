@@ -75,7 +75,8 @@ class expPackageRegistryClusterCi
         $package = $version ? expPackageRegistryPackage::fetch( $version->attribute( 'package_id' ) ) : null;
         if ( !$version || !$package )
             throw new RuntimeException( 'the version or package of the scan is gone' );
-        $base = rtrim( (string) expPackageRegistry::setting( 'ClusterRunner', 'WorkDir', '/dev/shm/exp-registry-ci' ), '/' );
+        $base = self::workBase( rtrim( (string) expPackageRegistry::setting( 'ClusterRunner', 'WorkDir', '/dev/shm/exp-registry-ci' ), '/' ),
+                                expPackageRegistry::dataDir() );
         if ( !is_dir( $base ) && !@mkdir( $base, 0700, true ) )
             throw new RuntimeException( "cannot create $base" );
         $free = @disk_free_space( $base );
@@ -270,6 +271,17 @@ class expPackageRegistryClusterCi
         catch ( PDOException $e )
         {
         }
+    }
+
+    /**
+     * The work folder of this registry beside WorkDir (<WorkDir>-<uid>-<hash>): one per registry (its data directory)
+     * and system user, so two registries on one runner never share a scan id's folder, and a folder another user made
+     * never blocks this one.
+     */
+    public static function workBase( $workDir, $dataDir )
+    {
+        $user = function_exists( 'posix_geteuid' ) ? (string) posix_geteuid() : (string) getmyuid();
+        return $workDir . '-' . $user . '-' . substr( sha1( (string) $dataDir ), 0, 12 );
     }
 
     /** ci_ and 12 hex digits: a valid unquoted name on every engine */

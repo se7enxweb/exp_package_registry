@@ -37,7 +37,8 @@ interface expPackageRegistryCiRunner
 - `cluster` writes `<data>/ci/requests/<scan id>.json` (package, version, reference, dist URL and SHA-256, the matrix of
   `[ClusterRunner] Matrix[]`, or `FullMatrix[]` for private packages) and leaves the scan `pending`. The cluster runner,
   `./console ext:exp_package_registry:ci` (its timer: `timer install --ci`, nice 19, idle I/O, one request a run), takes
-  the requests oldest first, unpacks each release in tmpfs (`[ClusterRunner] WorkDir`, never below `MinFreeGB` free), runs
+  the requests oldest first, unpacks each release in tmpfs (beside `[ClusterRunner] WorkDir`, one folder per registry and user, never below
+  `MinFreeGB` free), runs
   every check above there and then every cell of the matrix, and reports through `expPackageRegistryScanner::complete()`;
   the request moves to `ci/done`.
 

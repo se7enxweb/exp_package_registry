@@ -42,6 +42,15 @@ class ClusterCiSchemaTest extends PHPUnit\Framework\TestCase
         $this->assertCount( 20, array_unique( $names ) );
     }
 
+    public function testEachRegistryAndUserHasAWorkFolderOfItsOwnBesideWorkDir(): void
+    {
+        $a = expPackageRegistryClusterCi::workBase( '/dev/shm/exp-registry-ci', '/srv/a/registry-data' );
+        $b = expPackageRegistryClusterCi::workBase( '/dev/shm/exp-registry-ci', '/srv/b/registry-data' );
+        $this->assertNotSame( $a, $b, 'two registries, two folders' );
+        $this->assertSame( $a, expPackageRegistryClusterCi::workBase( '/dev/shm/exp-registry-ci', '/srv/a/registry-data' ) );
+        $this->assertMatchesRegularExpression( '#^/dev/shm/exp-registry-ci-\d+-[0-9a-f]{12}$#', $a, 'beside WorkDir, never inside a folder another user made' );
+    }
+
     public function testSqliteNeedsNoScope(): void
     {
         if ( !in_array( 'sqlite', PDO::getAvailableDrivers(), true ) )
