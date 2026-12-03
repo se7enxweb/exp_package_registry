@@ -32,6 +32,9 @@
     max-width: 1180px;
     margin: 0 auto;
     padding: var(--epr-space-3);
+    /* A site design with a fixed header sets its height as --epr-header-offset, or as --sxhd-h (the se7enx.com
+       design does), so the page head starts below the header instead of under it. 0 where neither is set. */
+    padding-top: calc(var(--epr-header-offset, var(--sxhd-h, 0px)) + var(--epr-space-3));
     line-height: 1.5;
 }
 html[data-theme="dark"] .epr-page {
