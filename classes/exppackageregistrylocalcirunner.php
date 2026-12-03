@@ -234,7 +234,8 @@ class expPackageRegistryLocalCiRunner implements expPackageRegistryCiRunner
     protected function checkEncoded( $dir, array $files )
     {
         $patterns = array(
-            '/ionCube Loader|sg_load\s*\(|_il_exec\s*\(|<\?php\s*\/\/0[0-9a-f]{2}/i' => 'ionCube or SourceGuardian encoded file',
+            // what an encoded file does (its loader check, header or loader call), not a file that names the encoder
+            '/extension_loaded\s*\(\s*[\'"]ionCube Loader|\bsg_load\s*\(|\b_il_exec\s*\(|^<\?php\s*\/\/0[0-9a-f]{2}/im' => 'ionCube or SourceGuardian encoded file',
             '/\beval\s*\(\s*(base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|strrev|hex2bin|convert_uudecode)\s*\(/i' => 'eval of decoded code',
             '/\b(assert|create_function)\s*\(\s*(base64_decode|gzinflate|str_rot13)\s*\(/i' => 'code built from a decoded string',
             '/[A-Za-z0-9+\/=]{4000,}/' => 'a long encoded blob in PHP code',
