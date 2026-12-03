@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-02)
+
+- Fixed: each cell of the CI matrix creates its schema in a database (MySQL/MariaDB) or schema (PostgreSQL) ci_<random>
+  of its own on the test servers and drops it, so a release never meets the tables of another one or of an earlier
+  run; the MySQL DSN may name the user's own database. doc/ci.md describes the test servers.
+- Fixed: two registries on one CI runner work in folders of their own (<WorkDir>-<uid>-<hash>).
+- Fixed: the encoded-code check looks for what an encoded file does (the ionCube loader check, the //0xx header,
+  sg_load(), _il_exec()), so a file that only names ionCube, such as the registry's own runner, is not held back.
+- Fixed: the compatibility matrix counts a line such as 6.0.x as supported when a release of it satisfies the
+  requirement (^6.0.14), so the cells of the latest Exponential are no longer all skipped.
+
 
 - Added: the cluster runner (ext:exp_package_registry:ci, timer install --ci): the checks and the compatibility matrix of
   each release in tmpfs ([ClusterRunner] Matrix[] for every release, FullMatrix[] for private packages; PHP lint per

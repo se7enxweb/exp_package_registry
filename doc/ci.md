@@ -62,7 +62,7 @@ blocking: a declared range is not a failure); the package page shows the table u
 production server), `DatabaseSecret` the secret store entry `<DatabaseSecret>_<engine>` with `{"user":...,"password":...}`:
 
 ```ini
-DatabaseDSN[mysql]=mysql:host=127.0.0.1;port=33306
+DatabaseDSN[mysql]=mysql:host=127.0.0.1;port=33306;dbname=registry_ci
 DatabaseDSN[postgresql]=pgsql:host=127.0.0.1;port=35432;dbname=registry_ci
 ```
 
