@@ -16,7 +16,8 @@
  * - exponential: the release's requirement of the kernel ([ClusterRunner] KernelPackages[]) against that version;
  * - database: the release's own schema (sql/<engine>/schema.sql) created in a throwaway database: SQLite in memory;
  *   another engine needs a throwaway test server ([ClusterRunner] DatabaseDSN[<engine>], PDO DSN, user and password
- *   from the secret store) and is reported "skipped" without one, never as passed. A release without a schema of
+ *   from the secret store) and is reported "skipped" without one, never as passed; each cell gets a database
+ *   (MySQL/MariaDB) or schema (PostgreSQL) ci_<random> of its own, dropped after it. A release without a schema of
  *   its own passes the database part.
  * The result (checks plus the matrix rows) goes to expPackageRegistryScanner::complete(), so the package page shows
  * it; the request moves to ci/done. ext:exp_package_registry:ci runs it (a timer at nice 19, idle I/O).
@@ -207,7 +208,74 @@ class expPackageRegistryClusterCi
         {
             return array( 'status' => 'error', 'note' => "$engine: the test server did not answer" );
         }
-        return $this->applySchema( $pdo, $sql, $engine, true );
+        try
+        {
+            $scope = $this->openScope( $pdo );
+        }
+        catch ( PDOException $e )
+        {
+            return array( 'status' => 'error', 'note' => "$engine: no throwaway database on the test server: " . mb_substr( $e->getMessage(), 0, 120 ) );
+        }
+        try
+        {
+            return $this->applySchema( $pdo, $sql, $engine, true );
+        }
+        finally
+        {
+            $this->closeScope( $pdo, $scope );
+        }
+    }
+
+    /**
+     * A database of its own for one cell, so a schema never meets the tables of another release, an earlier run or a
+     * runner working at the same time: on MySQL/MariaDB a database ci_<random> (DDL commits at once there, so the
+     * transaction cannot undo it; the test user needs CREATE and DROP on `ci\_%`), on PostgreSQL a schema ci_<random>
+     * on the search path. Other drivers use the connection as it is.
+     *
+     * @return array|null array( driver, name ), for closeScope()
+     */
+    protected function openScope( PDO $pdo )
+    {
+        $driver = $pdo->getAttribute( PDO::ATTR_DRIVER_NAME );
+        $name = self::scopeName();
+        if ( $driver === 'mysql' )
+        {
+            $pdo->exec( 'CREATE DATABASE `' . $name . '`' );
+            $pdo->exec( 'USE `' . $name . '`' );
+            return array( $driver, $name );
+        }
+        if ( $driver === 'pgsql' )
+        {
+            $pdo->exec( 'CREATE SCHEMA ' . $name );
+            $pdo->exec( 'SET search_path TO ' . $name );
+            return array( $driver, $name );
+        }
+        return null;
+    }
+
+    /** Drops what openScope() made; a failure there is not the release's: it is left to the server's next cleanup. */
+    protected function closeScope( PDO $pdo, $scope )
+    {
+        if ( !is_array( $scope ) )
+            return;
+        try
+        {
+            if ( $pdo->inTransaction() )
+                $pdo->rollBack();
+            if ( $scope[0] === 'mysql' )
+                $pdo->exec( 'DROP DATABASE IF EXISTS `' . $scope[1] . '`' );
+            elseif ( $scope[0] === 'pgsql' )
+                $pdo->exec( 'DROP SCHEMA IF EXISTS ' . $scope[1] . ' CASCADE' );
+        }
+        catch ( PDOException $e )
+        {
+        }
+    }
+
+    /** ci_ and 12 hex digits: a valid unquoted name on every engine */
+    public static function scopeName()
+    {
+        return 'ci_' . bin2hex( random_bytes( 6 ) );
     }
 
     /** Creates the schema in a throwaway database; on a server, in a transaction that is rolled back where it can. */

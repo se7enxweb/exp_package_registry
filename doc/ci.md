@@ -54,3 +54,19 @@ A cell is an Exponential version, a PHP version and a database. Its parts:
 Every release gets `Matrix[]` (the latest Exponential; PHP 8.1 and the newest; MySQL, PostgreSQL, SQLite); private (paid)
 packages get `FullMatrix[]` (five databases, PHP 7.4 to 8.5). The check "Compatibility matrix" sums the cells (never
 blocking: a declared range is not a failure); the package page shows the table under the release's checks.
+
+### The test servers
+
+`[ClusterRunner] DatabaseDSN[<engine>]` names a throwaway server per engine (a PDO DSN on the runner's node, never a
+production server), `DatabaseSecret` the secret store entry `<DatabaseSecret>_<engine>` with `{"user":...,"password":...}`:
+
+```ini
+DatabaseDSN[mysql]=mysql:host=127.0.0.1;port=33306
+DatabaseDSN[postgresql]=pgsql:host=127.0.0.1;port=35432;dbname=registry_ci
+```
+
+Each cell runs in a database of its own: on MySQL/MariaDB the runner creates `ci_<random>`, runs the schema there and
+drops it (DDL commits at once, so a transaction cannot undo it), so the user needs only
+`GRANT ALL ON \`ci\_%\`.* TO <user>`; on PostgreSQL a schema `ci_<random>` on the search path inside a transaction that
+is rolled back, then dropped, so the user needs only CREATE on its database. Two runners (two registries) can share the
+servers, and a run that stopped half way leaves nothing another run trips over.
